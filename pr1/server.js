@@ -6,18 +6,17 @@ import cors from "cors";
 import dotenv from 'dotenv'
 dotenv.config();
 const app = express();
-const port = 3000;
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 const JWT_SECRET=process.env.JWT_SECRET;
-
+const port = process.env.PORT
 
 const dbConfig = {
-  host: "localhost",
-  user: "pr1dbuser",
-  password: "pr1userpass",
-  database: "pr1dbuser",
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
 };
 
 const pool = mysql.createPool(dbConfig);
