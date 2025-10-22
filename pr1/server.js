@@ -3,7 +3,7 @@ import mysql from "mysql2/promise";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import cors from "cors";
-import dotenv from 'dotenv'
+import dotenv, { config } from 'dotenv'
 dotenv.config();
 const app = express();
 app.use(cors());
@@ -144,6 +144,29 @@ app.post("/api/login",async(req,res)=>{
   }
 })
 
+const authenticationMiddleware =(req,res,next)=>
+{
+  const authHeader= req.headers['authorization'];
+  const token = authHeader&& authHeader.split(' ')[1]
+
+  console.log(`${token}? 'Auth token found':'No auth token`);
+   console.log(token);
+   
+    if(!token){
+      res.status(401).json({ success:false , message:"Token is Required"})
+    }
+
+   jwt.verify(token,JWT_SECRET,(err,user)=>{
+      if(err){
+        console.log("Token Verification is failed");
+        res.status(403).json({success:false,message:"Invalid or Expired Token"})
+      }
+
+    })
+    req.user= user;
+    next();
+    
+}
 app.listen(port, () => {
   console.log(`server run on http://localhost:${port}`);
   dbInit();
